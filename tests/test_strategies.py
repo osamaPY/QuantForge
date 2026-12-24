@@ -38,6 +38,17 @@ def test_signals_do_not_depend_on_future_prices():
     pd.testing.assert_series_equal(base.iloc[:4], altered.iloc[:4])
 
 
+def test_mean_reversion_does_not_depend_on_future_prices():
+    prices = make_prices([100, 105, 99, 107, 120, 80, 90])
+    changed = prices.copy()
+    changed.iloc[4:] = [50, 200, 10]
+
+    base = mean_reversion(prices, lookback=3)
+    altered = mean_reversion(changed, lookback=3)
+
+    pd.testing.assert_series_equal(base.iloc[:4], altered.iloc[:4])
+
+
 def test_mean_reversion_fades_extreme_moves_within_bounds():
     prices = make_prices([100, 100, 100, 100, 150])
     signal = mean_reversion(prices, lookback=4)

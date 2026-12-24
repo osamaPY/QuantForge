@@ -4,10 +4,9 @@ A small, explicit backtesting engine in Python. It focuses on the parts that
 are easy to get wrong: execution timing, transaction costs, position accounting,
 and performance measurement.
 
-This is the first milestone: a reusable long/short simulator on daily close
-prices with two causal baseline strategies, standard metrics, and tests for the
-accounting rules. Walk-forward validation and the error-distortion study are
-planned next.
+The engine includes both a vectorized long/short backtest and an event-driven
+execution path, two causal baseline strategies, standard metrics, and
+expanding-window walk-forward splits.
 
 ## Timing and accounting rules
 
@@ -18,8 +17,8 @@ planned next.
 - Weights must be between `-1` (fully short) and `1` (fully long). The first
   holding period starts flat, so establishing the first position is a trade.
 - Costs are `cost_bps` basis points charged on every change in absolute weight,
-  `|position[t] - position[t-1]|`. Slippage can be included by increasing
-  `cost_bps`.
+  `|position[t] - position[t-1]|`; `slippage_bps` adds a separate proportional
+  charge.
 - Returns compound multiplicatively; equity starts at `1.0`.
 
 ## Install
@@ -60,6 +59,11 @@ price series and prints their metrics. The seed makes the output reproducible.
   values, `Series` or `DataFrame` with a `close` column).
 - `quantforge.engine.backtest`: vectorized simulator returning returns, equity,
   positions, turnover, and costs.
+- `quantforge.execution.event_backtest`: event-driven single-asset execution
+  using signed target quantities, explicit orders and fills, commission, and
+  adverse slippage.
+- `quantforge.validation.walk_forward_splits`: expanding chronological
+  training windows, optional gap, and fixed-size test windows.
 - `quantforge.strategies`: `momentum` (sign of trailing return) and
   `mean_reversion` (faded trailing z-score, clipped to `[-1, 1]`).
 - `quantforge.metrics.summarize`: total and annualized return, annualized
@@ -71,9 +75,9 @@ price series and prints their metrics. The seed makes the output reproducible.
 pytest
 ```
 
-The suite checks buy-and-hold equivalence, cost charging, turnover accounting,
-future-signal isolation, metric formulas, input validation, and the causal
-behavior of both strategies.
+The suite checks buy-and-hold equivalence, cost and fill accounting, turnover,
+walk-forward ordering, future-data isolation, metric formulas, input
+validation, and the causal behavior of both strategies.
 
 ## Limitations
 
@@ -84,8 +88,8 @@ behavior of both strategies.
 - Weights are applied to current equity each period. Costs are charged only on
   changes in the target weight, so rebalancing drift back to a constant
   fractional weight is not charged.
-- No walk-forward parameter selection yet, so strategy parameters are fixed in
-  advance.
+- Walk-forward splits are provided, but parameter selection remains the
+  caller's responsibility.
 - Sharpe and Sortino are reported as `nan` when the denominator is zero (for
   example, zero volatility or no losing periods).
 
