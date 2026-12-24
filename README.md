@@ -1,0 +1,94 @@
+# QuantForge
+
+A small, explicit backtesting engine in Python. It focuses on the parts that
+are easy to get wrong: execution timing, transaction costs, position accounting,
+and performance measurement.
+
+This is the first milestone: a reusable long/short simulator on daily close
+prices with two causal baseline strategies, standard metrics, and tests for the
+accounting rules. Walk-forward validation and the error-distortion study are
+planned next.
+
+## Timing and accounting rules
+
+- A signal at date `t` uses prices up to and including the close of `t`.
+- The target weight is entered at that close and earns the close-to-close
+  return over the following period. Equivalently, the position held for the
+  return from `t-1` to `t` is `signal[t-1]`.
+- Weights must be between `-1` (fully short) and `1` (fully long). The first
+  holding period starts flat, so establishing the first position is a trade.
+- Costs are `cost_bps` basis points charged on every change in absolute weight,
+  `|position[t] - position[t-1]|`. Slippage can be included by increasing
+  `cost_bps`.
+- Returns compound multiplicatively; equity starts at `1.0`.
+
+## Install
+
+Requires Python 3.10+.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+## Example
+
+```python
+import numpy as np
+import pandas as pd
+
+from quantforge import backtest, momentum, summarize
+
+rng = np.random.default_rng(7)
+index = pd.bdate_range("2023-01-02", periods=500)
+prices = pd.Series(100.0 * np.cumprod(1.0 + rng.normal(0.0003, 0.012, 500)), index=index)
+
+signal = momentum(prices, lookback=20)
+result = backtest(prices, signal, cost_bps=5)
+metrics = summarize(result)
+
+print(metrics)
+```
+
+`python examples/demo.py` runs both included strategies on a fixed simulated
+price series and prints their metrics. The seed makes the output reproducible.
+
+## What is included
+
+- `quantforge.data`: close-price validation (sorted timestamps, positive finite
+  values, `Series` or `DataFrame` with a `close` column).
+- `quantforge.engine.backtest`: vectorized simulator returning returns, equity,
+  positions, turnover, and costs.
+- `quantforge.strategies`: `momentum` (sign of trailing return) and
+  `mean_reversion` (faded trailing z-score, clipped to `[-1, 1]`).
+- `quantforge.metrics.summarize`: total and annualized return, annualized
+  volatility, Sharpe, Sortino, max drawdown, annualized turnover, total cost.
+
+## Tests
+
+```powershell
+pytest
+```
+
+The suite checks buy-and-hold equivalence, cost charging, turnover accounting,
+future-signal isolation, metric formulas, input validation, and the causal
+behavior of both strategies.
+
+## Limitations
+
+- One asset, daily close prices, no intraday fills, volume limits, borrow costs,
+  or taxes.
+- Signals are treated as known at the close they are computed from; real
+  execution could occur at the next open instead.
+- Weights are applied to current equity each period. Costs are charged only on
+  changes in the target weight, so rebalancing drift back to a constant
+  fractional weight is not charged.
+- No walk-forward parameter selection yet, so strategy parameters are fixed in
+  advance.
+- Sharpe and Sortino are reported as `nan` when the denominator is zero (for
+  example, zero volatility or no losing periods).
+
+## License
+
+MIT. See `LICENSE`.
