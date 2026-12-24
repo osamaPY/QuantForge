@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 
@@ -27,8 +28,8 @@ def to_price_series(prices: pd.Series | pd.DataFrame) -> pd.Series:
         raise ValueError("price index must not contain duplicate timestamps")
 
     clean = series.astype(float)
-    if clean.isna().any():
-        raise ValueError("prices must not contain missing values")
+    if not np.isfinite(clean).all():
+        raise ValueError("prices must be finite and non-missing")
     if (clean <= 0).any():
         raise ValueError("prices must be strictly positive")
     return clean

@@ -31,6 +31,8 @@ def test_rejects_missing_or_non_positive_prices():
         to_price_series(pd.Series([1.0, 0.0, 3.0], index=index))
     with pytest.raises(ValueError):
         to_price_series(pd.Series([1.0, -2.0, 3.0], index=index))
+    with pytest.raises(ValueError):
+        to_price_series(pd.Series([1.0, float("inf"), 3.0], index=index))
 
 
 def test_rejects_missing_close_column_and_non_datetime_index():

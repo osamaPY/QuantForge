@@ -45,6 +45,19 @@ def test_costs_are_charged_once_on_entry():
     pd.testing.assert_series_equal(result.returns, expected, check_names=False)
 
 
+def test_slippage_is_added_to_transaction_costs():
+    prices = make_prices([100, 101, 102])
+    signal = pd.Series([1.0, 1.0, -1.0], index=prices.index)
+
+    result = backtest(prices, signal, cost_bps=10, slippage_bps=5)
+
+    assert result.costs.tolist() == pytest.approx(
+        result.turnover * (15 / 10_000.0)
+    )
+    with pytest.raises(ValueError):
+        backtest(prices, signal, slippage_bps=float("inf"))
+
+
 def test_turnover_tracks_weight_changes():
     prices = make_prices([100, 100, 100, 100, 100])
     signal = pd.Series([0.0, 1.0, 1.0, -0.5, 0.0], index=prices.index)
