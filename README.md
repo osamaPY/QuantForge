@@ -29,6 +29,14 @@ performance.
 
 Requires Python 3.10+.
 
+Install the tagged release from GitHub:
+
+```powershell
+pip install "quantforge @ git+https://github.com/osamaPY/QuantForge.git@v0.1.0"
+```
+
+For development, work in a virtual environment:
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
