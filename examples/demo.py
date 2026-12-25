@@ -5,7 +5,14 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from quantforge import backtest, distortion_study, mean_reversion, momentum, summarize
+from quantforge import (
+    backtest,
+    distortion_study,
+    mean_reversion,
+    momentum,
+    ridge_signal,
+    summarize,
+)
 
 
 def simulated_prices(periods: int = 500, seed: int = 7) -> pd.Series:
@@ -25,6 +32,7 @@ def main() -> None:
     for name, signal in (
         ("momentum(20)", momentum_signal),
         ("mean_reversion(20)", mean_reversion(prices, lookback=20)),
+        ("ridge_signal(lookback=5)", ridge_signal(prices, lookback=5)),
     ):
         result = backtest(prices, signal, cost_bps=5)
         metrics = summarize(result)

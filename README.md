@@ -5,9 +5,10 @@ are easy to get wrong: execution timing, transaction costs, position accounting,
 and performance measurement.
 
 The engine includes both a vectorized long/short backtest and an event-driven
-execution path, two causal baseline strategies, standard metrics, and
-expanding-window walk-forward splits. It also measures how two common
-backtesting mistakes distort reported performance.
+execution path, causal momentum, mean-reversion and rolling ridge-regression
+strategies, standard metrics, and expanding-window walk-forward splits. It
+also measures how two common backtesting mistakes distort reported
+performance.
 
 ## Timing and accounting rules
 
@@ -51,7 +52,7 @@ metrics = summarize(result)
 print(metrics)
 ```
 
-`python examples/demo.py` runs both included strategies on a fixed simulated
+`python examples/demo.py` runs the included strategies on a fixed simulated
 price series and prints their metrics, then compares the correct momentum
 backtest against the look-ahead and zero-cost variants. The seed makes the
 output reproducible.
@@ -70,8 +71,11 @@ output reproducible.
 - `quantforge.distortions.distortion_study`: runs the same signal correctly,
   with same-bar (look-ahead) execution, and with zero costs, so the effect of
   each mistake is visible side by side.
-- `quantforge.strategies`: `momentum` (sign of trailing return) and
-  `mean_reversion` (faded trailing z-score, clipped to `[-1, 1]`).
+- `quantforge.strategies`: `momentum` (sign of trailing return),
+  `mean_reversion` (faded trailing z-score, clipped to `[-1, 1]`), and
+  `ridge_signal` (causal rolling ridge regression on lagged returns, traded
+  as the sign of its next-bar forecast; by default 5 lags, a 120-bar training
+  window, and flat until 60 training samples exist).
 - `quantforge.metrics.summarize`: total and annualized return, annualized
   volatility, Sharpe, Sortino, max drawdown, annualized turnover, total cost.
 
@@ -83,7 +87,7 @@ pytest
 
 The suite checks buy-and-hold equivalence, cost and fill accounting, turnover,
 walk-forward ordering, future-data isolation, metric formulas, input
-validation, distortion variants, and the causal behavior of both strategies.
+validation, distortion variants, and the causal behavior of each strategy.
 
 ## Limitations
 
