@@ -79,6 +79,21 @@ output reproducible.
 - `quantforge.metrics.summarize`: total and annualized return, annualized
   volatility, Sharpe, Sortino, max drawdown, annualized turnover, total cost.
 
+## Benchmark against backtesting.py
+
+Install the optional benchmark dependency and run the comparison on a
+deterministic simulated series:
+
+```powershell
+pip install -e ".[bench]"
+python benchmarks/compare_backtesting.py
+```
+
+The script runs a long/flat momentum signal through both engines at the bar
+close with the same commission and prints total return, max drawdown, and
+median runtime. `tests/test_benchmark.py` checks that both equity curves
+agree; CI installs the benchmark extra so the check runs there too.
+
 ## Tests
 
 ```powershell
