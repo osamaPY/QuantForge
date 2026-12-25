@@ -1,5 +1,6 @@
 """QuantForge: small, explicit backtesting primitives."""
 
+from .distortions import DistortionStudy, distortion_study
 from .engine import BacktestResult, backtest
 from .execution import EventBacktestResult, event_backtest
 from .metrics import Metrics, summarize
@@ -9,12 +10,14 @@ from .validation import walk_forward_splits
 
 __all__ = [
     "BacktestResult",
+    "DistortionStudy",
     "EventBacktestResult",
     "Fill",
     "Metrics",
     "Order",
     "Position",
     "backtest",
+    "distortion_study",
     "event_backtest",
     "mean_reversion",
     "momentum",

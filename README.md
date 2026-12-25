@@ -6,7 +6,8 @@ and performance measurement.
 
 The engine includes both a vectorized long/short backtest and an event-driven
 execution path, two causal baseline strategies, standard metrics, and
-expanding-window walk-forward splits.
+expanding-window walk-forward splits. It also measures how two common
+backtesting mistakes distort reported performance.
 
 ## Timing and accounting rules
 
@@ -51,7 +52,9 @@ print(metrics)
 ```
 
 `python examples/demo.py` runs both included strategies on a fixed simulated
-price series and prints their metrics. The seed makes the output reproducible.
+price series and prints their metrics, then compares the correct momentum
+backtest against the look-ahead and zero-cost variants. The seed makes the
+output reproducible.
 
 ## What is included
 
@@ -64,6 +67,9 @@ price series and prints their metrics. The seed makes the output reproducible.
   adverse slippage.
 - `quantforge.validation.walk_forward_splits`: expanding chronological
   training windows, optional gap, and fixed-size test windows.
+- `quantforge.distortions.distortion_study`: runs the same signal correctly,
+  with same-bar (look-ahead) execution, and with zero costs, so the effect of
+  each mistake is visible side by side.
 - `quantforge.strategies`: `momentum` (sign of trailing return) and
   `mean_reversion` (faded trailing z-score, clipped to `[-1, 1]`).
 - `quantforge.metrics.summarize`: total and annualized return, annualized
@@ -77,7 +83,7 @@ pytest
 
 The suite checks buy-and-hold equivalence, cost and fill accounting, turnover,
 walk-forward ordering, future-data isolation, metric formulas, input
-validation, and the causal behavior of both strategies.
+validation, distortion variants, and the causal behavior of both strategies.
 
 ## Limitations
 
