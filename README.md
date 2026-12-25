@@ -1,5 +1,7 @@
 # QuantForge
 
+Live report and dashboard: <https://osamapy.github.io/QuantForge/>
+
 A small, explicit backtesting engine in Python. It focuses on the parts that
 are easy to get wrong: execution timing, transaction costs, position accounting,
 and performance measurement.
@@ -94,6 +96,21 @@ close with the same commission and prints total return, max drawdown, and
 median runtime. `tests/test_benchmark.py` checks that both equity curves
 agree; CI installs the benchmark extra so the check runs there too.
 
+## Research report and dashboard
+
+`docs/index.html` is a self-contained report on the fixed simulated series. It
+compares buy-and-hold with the three strategies, measures the look-ahead and
+zero-cost distortions, and runs expanding-window walk-forward lookback
+selection for momentum and mean reversion. The simulated daily returns are
+independent Gaussian draws, so the report is a check of the engine and
+evaluation method, not evidence of predictive skill.
+
+Regenerate it with the same seed:
+
+```powershell
+python reports/build_report.py
+```
+
 ## Tests
 
 ```powershell
@@ -102,7 +119,8 @@ pytest
 
 The suite checks buy-and-hold equivalence, cost and fill accounting, turnover,
 walk-forward ordering, future-data isolation, metric formulas, input
-validation, distortion variants, and the causal behavior of each strategy.
+validation, distortion variants, and the causal behavior of each strategy. It
+also checks that the committed dashboard matches the generator.
 
 ## Limitations
 
