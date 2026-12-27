@@ -78,21 +78,19 @@ output reproducible.
   adverse slippage.
 - `quantforge.validation.walk_forward_splits`: expanding chronological
   training windows, optional gap, and fixed-size test windows.
-- `quantforge.distortions.distortion_study`: runs the same signal correctly,
-  with same-bar (look-ahead) execution, and with zero costs, so the effect of
-  each mistake is visible side by side.
 - `quantforge.strategies`: `momentum` (sign of trailing return),
   `mean_reversion` (faded trailing z-score, clipped to `[-1, 1]`), and
   `ridge_signal` (causal rolling ridge regression on lagged returns, traded
   as the sign of its next-bar forecast; by default 5 lags, a 120-bar training
   window, and flat until 60 training samples exist).
+- `quantforge.distortions.distortion_study`: runs the same signal correctly,
+  with same-bar (look-ahead) execution, and with zero costs.
 - `quantforge.metrics.summarize`: total and annualized return, annualized
   volatility, Sharpe, Sortino, max drawdown, annualized turnover, total cost.
 
 ## Benchmark against backtesting.py
 
-Install the optional benchmark dependency and run the comparison on a
-deterministic simulated series:
+Install the optional benchmark dependency and run the comparison:
 
 ```powershell
 pip install -e ".[bench]"
@@ -109,9 +107,9 @@ agree; CI installs the benchmark extra so the check runs there too.
 `docs/index.html` is a self-contained report on the fixed simulated series. It
 compares buy-and-hold with the three strategies, measures the look-ahead and
 zero-cost distortions, and runs expanding-window walk-forward lookback
-selection for momentum and mean reversion. The simulated daily returns are
-independent Gaussian draws, so the report is a check of the engine and
-evaluation method, not evidence of predictive skill.
+selection for momentum and mean reversion. The returns are independent
+Gaussian draws, so the report checks the engine and evaluation method, not
+predictive skill.
 
 Regenerate it with the same seed:
 
